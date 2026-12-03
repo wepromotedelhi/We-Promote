@@ -1,0 +1,133 @@
+export type PackageCategory =
+  | 'All'
+  | 'Social Media'
+  | 'Google Pack'
+  | 'Instagram'
+  | 'Website Design'
+  | 'SEO'
+  | 'Marketplace Review'
+  | 'WhatsApp'
+  | 'Other';
+
+export type LanguageCode = 'en' | 'hi';
+
+export interface PackageVariant {
+  id: string;
+  label: string;
+  price: number;
+  deliveryTime: string;
+  summary: string;
+}
+
+export interface ServicePackage {
+  id: string;
+  title: string;
+  category: Exclude<PackageCategory, 'All'>;
+  secondaryCategories?: Exclude<PackageCategory, 'All'>[];
+  minPrice: number;
+  maxPrice?: number;
+  boughtPastMonth: string;
+  boughtCountNumeric: number;
+  ctaLabel: 'View Products' | 'Get Started';
+  shortDescription: string;
+  deliverables: string[];
+  turnaround: string;
+  visualType: 'photo' | 'editorial';
+  imageSrc?: string;
+  accentSymbol:
+    | 'instagram'
+    | 'youtube'
+    | 'google'
+    | 'whatsapp'
+    | 'web'
+    | 'seo'
+    | 'linkedin'
+    | 'review'
+    | 'design'
+    | 'ads';
+  variants: PackageVariant[];
+  isExtendedCatalog?: boolean;
+}
+
+export interface CartItem {
+  cartItemId: string;
+  packageId: string;
+  packageTitle: string;
+  category: string;
+  variantId: string;
+  variantLabel: string;
+  unitPrice: number;
+  quantity: number;
+  targetHandle?: string;
+}
+
+export interface PlacedOrder {
+  orderId: string;
+  createdAt: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  businessName: string;
+  paymentMethod: string;
+  items: CartItem[];
+  subtotal: number;
+  discountApplied: number;
+  totalPaid: number;
+  status: 'Confirmed · Onboarding Scheduled';
+}
+
+export interface ClientReview {
+  id: string;
+  clientName: string;
+  role: string;
+  company: string;
+  city: string;
+  packageUsed: string;
+  outcomeMetric: string;
+  quote: string;
+  rating: number;
+}
+
+export interface SampleVideoItem {
+  id: string;
+  title: string;
+  format: string;
+  duration: string;
+  clientCategory: string;
+  description: string;
+  scenes: {
+    timestamp: string;
+    visualCue: string;
+    voiceoverLine: string;
+  }[];
+  relatedPackageId: string;
+}
+
+export interface ClientBrand {
+  id: string;
+  name: string;
+  industry: string;
+  city: string;
+  campaignSummary: string;
+}
+
+export type InfoDocumentKey =
+  | 'about'
+  | 'ceo'
+  | 'careers'
+  | 'training'
+  | 'privacy'
+  | 'terms'
+  | 'refund';
+
+export interface InfoDocument {
+  key: InfoDocumentKey;
+  title: string;
+  subtitle: string;
+  actionLabel?: string;
+  actionTopic?: string;
+  sections: {
+    heading: string;
+    body: string;
+  }[];
+}
