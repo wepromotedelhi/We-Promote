@@ -521,6 +521,7 @@ export const AGENCY_ARTICLES: AgencyArticle[] = [
     readTime: '3 min read',
     excerpt:
       'Why authentic visual storytelling and crisp short-form motion consistently outperform generic templates across Indian D2C and local service feeds.',
+    imageSrc: '/assets/portfolio/creative-desk-setup.jpg',
     relatedPackageId: 'graphics-design-social',
     paragraphs: [
       'Most small business feeds look identical because brands rely on rigid stock templates that audiences scroll past in half a second. Unlocking real creative performance begins by translating your shop floor, founder voice, and real customer proof into distinct visual hooks.',
@@ -537,6 +538,7 @@ export const AGENCY_ARTICLES: AgencyArticle[] = [
     readTime: '4 min read',
     excerpt:
       'How regional retailers, clinics, and B2B suppliers expand beyond neighborhood word-of-mouth into multi-city online demand.',
+    imageSrc: '/assets/portfolio/ecommerce-store.jpg',
     relatedPackageId: 'meta-google-performance-ads',
     paragraphs: [
       'Scaling from one local market in Delhi NCR to pan-India enquiries requires aligning three channels simultaneously: a fast mobile storefront, targeted Meta and Google Ads, and automated WhatsApp follow-up.',
@@ -553,6 +555,7 @@ export const AGENCY_ARTICLES: AgencyArticle[] = [
     readTime: '3 min read',
     excerpt:
       'Uncovering high-intent local search opportunities inside Google Business Profile listings, customer reviews, and niche marketplace keywords.',
+    imageSrc: '/assets/portfolio/seo-traffic-growth.jpg',
     relatedPackageId: 'google-listing-correction',
     paragraphs: [
       'For service businesses, clinics, and B2B showrooms, your most profitable traffic rarely comes from viral posts—it comes from customers searching high-intent terms like "near me" on Google Search and Maps.',
@@ -569,6 +572,7 @@ export const AGENCY_ARTICLES: AgencyArticle[] = [
     readTime: '4 min read',
     excerpt:
       'Preparing your business website, structured Schema data, and brand mentions so both Google and AI assistants recommend your company.',
+    imageSrc: '/assets/portfolio/seo-onpage-citations.jpg',
     relatedPackageId: 'technical-onpage-seo',
     paragraphs: [
       'Buyer discovery is shifting rapidly from ten blue links to conversational recommendations inside ChatGPT, Gemini AI Overviews, and voice search.',

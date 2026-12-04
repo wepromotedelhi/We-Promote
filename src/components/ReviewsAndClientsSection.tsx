@@ -16,6 +16,45 @@ const CLIENT_SECTORS = [
   'Retail & Hospitality',
 ];
 
+const PORTFOLIO_SHOWCASE = [
+  {
+    src: '/assets/portfolio/wepromote-showcase.jpg',
+    title: 'WePromote.in Client & Partner Showcase',
+    caption: 'Agency Leadership & Partner Recognition',
+    fit: 'object-cover object-top',
+  },
+  {
+    src: '/assets/portfolio/client-jindal.jpg',
+    title: 'Jindal Steel & Power',
+    caption: 'Industrial & Enterprise Partner',
+    fit: 'object-contain bg-white p-4',
+  },
+  {
+    src: '/assets/portfolio/client-affle.jpg',
+    title: 'Affle',
+    caption: 'AdTech & Enterprise Growth Partner',
+    fit: 'object-contain bg-white p-4',
+  },
+  {
+    src: '/assets/portfolio/client-ardhan-range.jpg',
+    title: 'Ardhan Basmati Rice',
+    caption: 'FMCG Product Range Campaign',
+    fit: 'object-contain bg-zinc-50 p-2',
+  },
+  {
+    src: '/assets/portfolio/client-ardhan-grain.jpg',
+    title: 'Ardhan Basmati Creatives',
+    caption: 'Brand Storytelling & Festive Print',
+    fit: 'object-cover',
+  },
+  {
+    src: '/assets/portfolio/client-jewelry-campaign.jpg',
+    title: 'Luxury Gold Bridal Jewelry',
+    caption: 'High-Fashion Social Creative',
+    fit: 'object-cover object-top',
+  },
+];
+
 export const ReviewsAndClientsSection: React.FC<ReviewsAndClientsSectionProps> = ({
   onOpenDocument,
 }) => {
@@ -142,6 +181,42 @@ export const ReviewsAndClientsSection: React.FC<ReviewsAndClientsSectionProps> =
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10 border-t border-zinc-200 pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-medium tracking-wide text-zinc-500">
+                  Portfolio Highlights · Real Brand Campaigns &amp; Partners
+                </p>
+                <h3 className="font-display mt-1 text-lg font-bold text-zinc-950">
+                  Selected Creative &amp; Enterprise Work
+                </h3>
+              </div>
+              <span className="text-xs text-zinc-500">FMCG · Jewelry · Steel · AdTech</span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {PORTFOLIO_SHOWCASE.map((item) => (
+                <figure
+                  key={item.title}
+                  className="overflow-hidden rounded-xl border border-zinc-200 bg-[#FAFAFA]"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-zinc-200 bg-white">
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      loading="lazy"
+                      className={`h-full w-full ${item.fit}`}
+                    />
+                  </div>
+                  <figcaption className="p-3">
+                    <p className="truncate text-xs font-semibold text-zinc-950">{item.title}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-zinc-500">{item.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </div>
       </section>

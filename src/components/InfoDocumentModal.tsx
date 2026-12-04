@@ -64,6 +64,23 @@ export const InfoDocumentModal: React.FC<InfoDocumentModalProps> = ({
         </div>
 
         <div className="space-y-5 px-6 py-6">
+          {(docKey === 'about' || docKey === 'ceo') && (
+            <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100">
+              <img
+                src={
+                  docKey === 'ceo'
+                    ? '/assets/portfolio/wepromote-showcase.jpg'
+                    : '/assets/portfolio/agency-workspace.jpg'
+                }
+                alt={doc.title}
+                className={
+                  docKey === 'ceo'
+                    ? 'mx-auto max-h-64 w-full bg-zinc-900 object-contain'
+                    : 'aspect-[16/9] w-full object-cover'
+                }
+              />
+            </div>
+          )}
           {doc.sections.map((section) => (
             <div key={section.heading}>
               <h4 className="font-display text-sm font-semibold text-zinc-950">

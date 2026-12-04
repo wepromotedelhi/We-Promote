@@ -1,3 +1,14 @@
+import imgFestiveCampaign from '../assets/images/festive_creative_campaign_1796377244343.jpg';
+import imgGraphicDesign from '../assets/images/graphic_design_social_1796377245481.jpg';
+import imgMarketplaceAplus from '../assets/images/marketplace_ecommerce_aplus_1796377246122.jpg';
+import imgPaidAds from '../assets/images/paid_ads_performance_1796377245092.jpg';
+import imgGoogleGrowth from '../assets/images/pkg_google_growth_1796299200474.jpg';
+import imgSocialMedia from '../assets/images/pkg_social_media_1796299200276.jpg';
+import imgWebDesign from '../assets/images/pkg_web_design_1796299200844.jpg';
+import imgWhatsappPromo from '../assets/images/pkg_whatsapp_promo_1796299201928.jpg';
+import imgSampleVideoStudio from '../assets/images/sample_video_production_1796299201499.jpg';
+import imgWhatsappBiz from '../assets/images/whatsapp_business_marketing_1796377244531.jpg';
+import imgYoutubeGrowth from '../assets/images/youtube_growth_studio_1796377243453.jpg';
 import { PackageCategory, ServicePackage } from '../types/store';
 import { MERCHANT_UPI_ID, MERCHANT_UPI_NAME } from './packagePricing';
 
@@ -16,8 +27,8 @@ export const PACKAGE_CATEGORIES: PackageCategory[] = [
 ];
 
 export const BRAND_LOGO_URL = '/assets/aistudio/Untitled_Design_-_2026-12-03T195209.659_9aca141d.png';
-export const HERO_STUDIO_IMAGE = '/src/assets/images/hero_agency_studio_1796299200594.jpg';
-export const SAMPLE_VIDEO_IMAGE = '/src/assets/images/sample_video_production_1796299201499.jpg';
+export const HERO_STUDIO_IMAGE = '/assets/portfolio/agency-workspace.jpg';
+export const SAMPLE_VIDEO_IMAGE = '/assets/portfolio/live-event-studio.jpg';
 
 export function buildUpiDeepLink(params: {
   amount: number;
@@ -35,10 +46,9 @@ export function buildUpiDeepLink(params: {
   return `upi://pay?${query.toString()}`;
 }
 
-const IMG_SOCIAL = '/src/assets/images/pkg_social_media_1796299200276.jpg';
-const IMG_GOOGLE = '/src/assets/images/pkg_google_growth_1796299200474.jpg';
-const IMG_WEB = '/src/assets/images/pkg_web_design_1796299200844.jpg';
-const IMG_WHATSAPP = '/src/assets/images/pkg_whatsapp_promo_1796299201928.jpg';
+const IMG_SOCIAL = imgSocialMedia;
+const IMG_GOOGLE = 'https://wepromote.co.in/wp-content/uploads/2025/08/google-pack.jpg';
+const IMG_WHATSAPP = imgWhatsappPromo;
 
 export const SERVICE_PACKAGES: ServicePackage[] = [
   {
@@ -88,7 +98,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Zero login credentials needed',
     ],
     turnaround: '1 – 12 Hours',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/social-growth-engagement.jpg',
     accentSymbol: 'instagram',
     variants: [
       { id: 'ig-likes-500', label: '500 Post & Reel Likes', price: 60, deliveryTime: '1–4 Hours', summary: 'Quick engagement lift for new posts' },
@@ -114,7 +125,9 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Smooth daily delivery curve',
     ],
     turnaround: '12 – 72 Hours',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/instagram-followers-banner.jpg',
+    imageFit: 'contain',
     accentSymbol: 'instagram',
     variants: [
       { id: 'ig-fol-500', label: '500 Followers Starter', price: 200, deliveryTime: '12–24 Hours', summary: 'Foundation credibility for new pages' },
@@ -140,7 +153,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Link-only order processing',
     ],
     turnaround: '12 – 48 Hours',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/live-event-studio.jpg',
     accentSymbol: 'youtube',
     variants: [
       { id: 'yt-views-1k', label: '1,000 High-Retention Views', price: 350, deliveryTime: '12–24 Hours', summary: 'Kickstart video ranking' },
@@ -165,7 +179,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Works for new and established channels',
     ],
     turnaround: '2 – 5 Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgYoutubeGrowth,
     accentSymbol: 'youtube',
     variants: [
       { id: 'yt-sub-250', label: '250 Channel Subscribers', price: 495, deliveryTime: '2–3 Days', summary: 'Starter milestone for new channels' },
@@ -191,7 +206,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Spend & impression summary report',
     ],
     turnaround: 'Same Day Setup',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgGoogleGrowth,
     accentSymbol: 'ads',
     variants: [
       { id: 'ad-500', label: '₹500 Starter Ad Credit', price: 500, deliveryTime: 'Same Day', summary: 'Quick local awareness boost' },
@@ -273,7 +289,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Tracking sheet for every published review',
     ],
     turnaround: '3 – 7 Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/ecommerce-store.jpg',
     accentSymbol: 'review',
     variants: [
       { id: 'mkt-rev-starter', label: 'Starter Marketplace Pack (5 Reviews)', price: 1000, deliveryTime: '3–4 Days', summary: 'Launch traction for new SKUs' },
@@ -298,7 +315,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Priority 48-hour creative turnaround',
     ],
     turnaround: '48 Hours',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgFestiveCampaign,
     accentSymbol: 'design',
     variants: [
       { id: 'fest-10', label: '10 Festive Creatives Pack', price: 3000, deliveryTime: '2 Days', summary: 'Essential seasonal campaign visuals' },
@@ -323,7 +341,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Company page setup + initial 5 brand posts',
     ],
     turnaround: '3 – 4 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/linkedin-b2b-networking.jpg',
     accentSymbol: 'linkedin',
     variants: [
       { id: 'li-create-full', label: 'Complete Executive & Company Setup', price: 5000, deliveryTime: '3–4 Days', summary: 'End-to-end profile & brand page creation' },
@@ -346,7 +365,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Duplicate pin cleanup & photo geotagging',
     ],
     turnaround: '3 – 7 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: IMG_GOOGLE,
     accentSymbol: 'google',
     variants: [
       { id: 'g-fix-full', label: 'Full Listing Setup & Correction', price: 5000, deliveryTime: '3–7 Days', summary: 'Verification, map pin fix & local optimization' },
@@ -368,7 +388,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Automated greeting, away & FAQ quick-reply templates',
     ],
     turnaround: '2 – 3 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgWhatsappBiz,
     accentSymbol: 'whatsapp',
     variants: [
       { id: 'wa-biz-setup', label: 'Complete Business & Catalog Setup', price: 5000, deliveryTime: '2–3 Days', summary: 'Catalog, auto-replies & broadcast readiness' },
@@ -391,7 +412,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Monthly call, direction & search keyword report',
     ],
     turnaround: 'Monthly Retainer',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: IMG_GOOGLE,
     accentSymbol: 'google',
     variants: [
       { id: 'g-manage-mo', label: '1-Month Active Management', price: 5000, deliveryTime: '30 Days', summary: 'Weekly updates, Q&A & insight tracking' },
@@ -414,7 +436,7 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
     ],
     turnaround: '5 – 7 Business Days',
     visualType: 'photo',
-    imageSrc: IMG_WEB,
+    imageSrc: '/assets/portfolio/custom-web-dev.jpg',
     accentSymbol: 'web',
     variants: [
       { id: 'web-basic-5p', label: '5-Page Business Website', price: 5999, deliveryTime: '5–7 Days', summary: 'Responsive business site + enquiry form + SEO basics' },
@@ -436,7 +458,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Delivery & read analytics summary',
     ],
     turnaround: '24 – 48 Hours',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgWhatsappBiz,
     accentSymbol: 'whatsapp',
     variants: [
       { id: 'wa-mkt-std', label: 'Full WhatsApp Campaign Blast', price: 6000, deliveryTime: '24–48 Hours', summary: 'Creative + targeted bulk WhatsApp campaign' },
@@ -459,7 +482,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Compressed HD MP4 optimized for WhatsApp & Reels',
     ],
     turnaround: '2 – 3 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgSampleVideoStudio,
     accentSymbol: 'whatsapp',
     variants: [
       { id: 'wa-vid-ai', label: '45s Vertical Promo + AI Voiceover', price: 7000, deliveryTime: '2–3 Days', summary: 'Script, AI voiceover, motion edit & WhatsApp export' },
@@ -483,7 +507,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Print-ready CMYK + lightweight web PDF',
     ],
     turnaround: '4 – 6 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/creative-desk-setup.jpg',
     accentSymbol: 'design',
     variants: [
       { id: 'cat-16p', label: 'Up to 16 Pages Digital Catalog', price: 7000, deliveryTime: '4 Days', summary: 'Ideal for 30–50 SKUs' },
@@ -507,7 +532,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Monthly growth & reach analytics report',
     ],
     turnaround: 'Monthly Retainer',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/social-standard-plan.jpg',
     accentSymbol: 'instagram',
     variants: [
       { id: 'sm-starter', label: 'Starter (12 Posts + 2 Reels/mo)', price: 7500, deliveryTime: 'Monthly', summary: 'Consistent monthly presence on 2 platforms' },
@@ -532,7 +558,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Editable source files included',
     ],
     turnaround: '4 – 5 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgGraphicDesign,
     accentSymbol: 'design',
     variants: [
       { id: 'gfx-15', label: '15 Custom Branded Creatives', price: 7500, deliveryTime: '4–5 Days', summary: 'Feed posts, carousels & matching story assets' },
@@ -555,7 +582,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Monthly profile views & inbound lead summary',
     ],
     turnaround: 'Monthly Retainer',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/linkedin-brand-identity.jpg',
     accentSymbol: 'linkedin',
     variants: [
       { id: 'li-manage-mo', label: 'Monthly B2B Founder Management', price: 7500, deliveryTime: '30 Days', summary: 'Content, outreach & monthly B2B reporting' },
@@ -580,7 +608,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Monthly keyword rank & organic call tracking',
     ],
     turnaround: 'Monthly Campaign',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/seo-traffic-growth.jpg',
     accentSymbol: 'seo',
     isExtendedCatalog: true,
     variants: [
@@ -604,7 +633,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Page speed & mobile usability optimization',
     ],
     turnaround: '4 – 6 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/seo-onpage-citations.jpg',
     accentSymbol: 'seo',
     isExtendedCatalog: true,
     variants: [
@@ -628,7 +658,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Order dashboard & team training handover',
     ],
     turnaround: '10 – 14 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: '/assets/portfolio/ecommerce-checkout.jpg',
     accentSymbol: 'web',
     isExtendedCatalog: true,
     variants: [
@@ -654,7 +685,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Weekly CPA optimization & ROI report',
     ],
     turnaround: '3 – 5 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgPaidAds,
     accentSymbol: 'ads',
     isExtendedCatalog: true,
     variants: [
@@ -679,7 +711,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Image compression & sub-2s load optimization',
     ],
     turnaround: '4 – 6 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgWebDesign,
     accentSymbol: 'web',
     isExtendedCatalog: true,
     variants: [
@@ -704,7 +737,8 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
       'Category & browse-node optimization',
     ],
     turnaround: '3 – 5 Business Days',
-    visualType: 'editorial',
+    visualType: 'photo',
+    imageSrc: imgMarketplaceAplus,
     accentSymbol: 'review',
     isExtendedCatalog: true,
     variants: [

@@ -44,25 +44,38 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
           {AGENCY_ARTICLES.map((article) => (
             <article
               key={article.id}
-              className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-[#FAFAFA] p-6 transition-colors hover:border-zinc-300"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-[#FAFAFA] transition-colors hover:border-zinc-300"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                  <span className="font-medium text-blue-700">{article.category}</span>
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    <Calendar className="h-3 w-3" />
-                    {article.publishedAt}
-                  </span>
+                {article.imageSrc && (
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-zinc-200 bg-zinc-100">
+                    <img
+                      src={article.imageSrc}
+                      alt={article.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                    />
+                  </div>
+                )}
+                <div className="p-6 pb-0">
+                  <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                    <span className="font-medium text-blue-700">{article.category}</span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Calendar className="h-3 w-3" />
+                      {article.publishedAt}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display mt-2.5 text-lg font-bold tracking-tight text-zinc-950">
+                    {article.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-600">{article.excerpt}</p>
                 </div>
-
-                <h3 className="font-display mt-2.5 text-lg font-bold tracking-tight text-zinc-950">
-                  {article.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600">{article.excerpt}</p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-zinc-200/80 pt-4 text-xs">
+              <div className="mx-6 mt-5 flex items-center justify-between border-t border-zinc-200/80 py-4 text-xs">
                 <span className="font-mono text-zinc-500">{article.readTime}</span>
                 <button
                   type="button"
@@ -124,6 +137,16 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
             </div>
 
             <div className="space-y-4 px-6 py-6">
+              {activeArticle.imageSrc && (
+                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100">
+                  <img
+                    src={activeArticle.imageSrc}
+                    alt={activeArticle.title}
+                    referrerPolicy="no-referrer"
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </div>
+              )}
               {activeArticle.paragraphs.map((paragraph, idx) => (
                 <p key={idx} className="text-sm leading-relaxed text-zinc-700">
                   {paragraph}

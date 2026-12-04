@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Globe,
@@ -85,18 +85,30 @@ const SYMBOL_CONFIG: Record<
 
 export const PackageCardVisual: React.FC<PackageCardVisualProps> = ({ pkg }) => {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [pkg.imageSrc]);
+
   const config = SYMBOL_CONFIG[pkg.accentSymbol];
   const Icon = config.icon;
 
   if (pkg.visualType === 'photo' && pkg.imageSrc && !imgError) {
+    const isContain = pkg.imageFit === 'contain';
     return (
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
+      <div
+        className={`relative aspect-[4/3] w-full overflow-hidden ${
+          isContain ? 'bg-amber-50 p-3 flex items-center justify-center' : 'bg-zinc-100'
+        }`}
+      >
         <img
           src={pkg.imageSrc}
           alt={pkg.title}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+            isContain ? 'object-contain rounded-lg' : 'object-cover'
+          }`}
         />
       </div>
     );

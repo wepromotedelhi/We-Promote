@@ -34,6 +34,7 @@ export interface ServicePackage {
   turnaround: string;
   visualType: 'photo' | 'editorial';
   imageSrc?: string;
+  imageFit?: 'cover' | 'contain';
   accentSymbol:
     | 'instagram'
     | 'youtube'
@@ -161,6 +162,7 @@ export interface AgencyArticle {
   category: string;
   readTime: string;
   excerpt: string;
+  imageSrc?: string;
   paragraphs: string[];
   relatedPackageId: string;
 }
