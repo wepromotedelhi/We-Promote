@@ -10,9 +10,9 @@ interface HeroSectionProps {
 }
 
 const PROOF_METRICS = [
-  { value: '40,000+', label: 'Monthly Package Orders' },
+  { value: '20+ Years', label: 'Combined IT & Marketing Expertise' },
+  { value: '500+ Clients', label: 'Healthcare, Steel, D2C & Retail' },
   { value: '27+ Packs', label: 'Social, Google, WhatsApp & Web' },
-  { value: '2 – 48h', label: 'Rapid Campaign Kick-Off' },
   { value: 'FIRST100', label: '10% Discount on All Packages' },
 ];
 

@@ -152,3 +152,44 @@ export interface InfoDocument {
     body: string;
   }[];
 }
+
+export interface AgencyArticle {
+  id: string;
+  slug: string;
+  title: string;
+  publishedAt: string;
+  category: string;
+  readTime: string;
+  excerpt: string;
+  paragraphs: string[];
+  relatedPackageId: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  type: 'credit' | 'debit';
+  amount: number;
+  title: string;
+  referenceId: string;
+  createdAt: string;
+}
+
+export interface WalletTopupSession {
+  topupId: string;
+  phone: string;
+  amount: number;
+  status: 'pending' | 'utr_submitted' | 'credited';
+  utrNumber?: string;
+  createdAt: number;
+  creditedAt?: string;
+}
+
+export interface WalletAccountSummary {
+  phone: string;
+  holderName: string;
+  balance: number;
+  transactions: WalletTransaction[];
+  topups: WalletTopupSession[];
+}
+
+

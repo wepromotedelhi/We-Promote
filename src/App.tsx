@@ -3,19 +3,26 @@ import { CartDrawer } from './components/CartDrawer';
 import { ContactAndFooter } from './components/ContactAndFooter';
 import { HeroSection } from './components/HeroSection';
 import { InfoDocumentModal } from './components/InfoDocumentModal';
+import { InsightsSection } from './components/InsightsSection';
+import { MerchantDeskModal } from './components/MerchantDeskModal';
 import { Navbar } from './components/Navbar';
 import { OrderLookupModal } from './components/OrderLookupModal';
 import { PackageCatalog } from './components/PackageCatalog';
 import { PackageDetailModal } from './components/PackageDetailModal';
 import { ReviewsAndClientsSection } from './components/ReviewsAndClientsSection';
 import { SampleVideoSection } from './components/SampleVideoSection';
+import { WalletModal } from './components/WalletModal';
+import { AGENCY_ARTICLES } from './data/agencyData';
+import { SERVICE_PACKAGES } from './data/packages';
 import {
+  AgencyArticle,
   CartItem,
   InfoDocumentKey,
   LanguageCode,
   PackageVariant,
   PlacedOrder,
   ServicePackage,
+  WalletAccountSummary,
 } from './types/store';
 
 const STORAGE_CART_KEY = 'wepromote_cart_v1';
@@ -104,10 +111,98 @@ export default function App() {
   const [promoBannerVisible, setPromoBannerVisible] = useState(true);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [orderLookupOpen, setOrderLookupOpen] = useState(false);
+  const [merchantDeskOpen, setMerchantDeskOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
+  const [walletSuggestedAmount, setWalletSuggestedAmount] = useState<number | null>(null);
+  const [walletToken, setWalletToken] = useState<string | null>(null);
+  const [walletAccount, setWalletAccount] = useState<WalletAccountSummary | null>(null);
   const [selectedPackage, setSelectedPackage] = useState<ServicePackage | null>(null);
   const [activeDocKey, setActiveDocKey] = useState<InfoDocumentKey | null>(null);
+  const [activeArticle, setActiveArticle] = useState<AgencyArticle | null>(null);
   const [prefilledTopic, setPrefilledTopic] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonicalUrl;
+
+    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrlMeta) {
+      ogUrlMeta = document.createElement('meta');
+      ogUrlMeta.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrlMeta);
+    }
+    ogUrlMeta.content = canonicalUrl;
+
+    const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (!cleanPath || cleanPath === '') return;
+
+    const docRoutes: Record<string, InfoDocumentKey> = {
+      '/about-us': 'about',
+      '/ceo-founder': 'ceo',
+      '/privacy-policy': 'privacy',
+      '/term-and-condition': 'terms',
+      '/terms-and-conditions': 'terms',
+      '/refund-policy': 'refund',
+      '/careers': 'careers',
+      '/training': 'training',
+    };
+
+    if (cleanPath === '/wallet') {
+      setWalletOpen(true);
+      return;
+    }
+
+    if (docRoutes[cleanPath]) {
+      setActiveDocKey(docRoutes[cleanPath]);
+      return;
+    }
+
+    const scrollTargets: Record<string, string> = {
+      '/shop': 'shop',
+      '/our-clients': 'our-clients',
+      '/contact-us': 'contact',
+      '/2023/11/11': 'insights',
+      '/2026/11/16': 'insights',
+      '/blog': 'insights',
+    };
+
+    if (scrollTargets[cleanPath]) {
+      const targetEl = document.getElementById(scrollTargets[cleanPath]);
+      if (targetEl) {
+        window.setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth' }), 80);
+      }
+      return;
+    }
+
+    const matchedArticle = AGENCY_ARTICLES.find((art) => cleanPath === `/${art.slug}`);
+    if (matchedArticle) {
+      setActiveArticle(matchedArticle);
+      return;
+    }
+
+    if (cleanPath.startsWith('/product/')) {
+      const slug = cleanPath.slice('/product/'.length);
+      const matchedPkg =
+        SERVICE_PACKAGES.find(
+          (pkg) =>
+            pkg.id === slug ||
+            pkg.title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-|-$/g, '') === slug
+        ) || SERVICE_PACKAGES.find((pkg) => slug.includes(pkg.id));
+      if (matchedPkg) {
+        setSelectedPackage(matchedPkg);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -237,7 +332,12 @@ export default function App() {
         language={language}
         cartCount={cartCount}
         cartTotal={cartTotal}
+        walletBalance={walletAccount ? walletAccount.balance : null}
         onOpenCart={() => setCartDrawerOpen(true)}
+        onOpenWallet={() => {
+          setWalletSuggestedAmount(null);
+          setWalletOpen(true);
+        }}
         promoBannerVisible={promoBannerVisible}
         onDismissPromo={() => setPromoBannerVisible(false)}
         onApplyFirst100={() => handleApplyCoupon('FIRST100')}
@@ -251,12 +351,22 @@ export default function App() {
           onSelectPackage={(pkg) => setSelectedPackage(pkg)}
         />
         <SampleVideoSection onSelectPackage={(pkg) => setSelectedPackage(pkg)} />
-        <ReviewsAndClientsSection />
+        <ReviewsAndClientsSection onOpenDocument={(doc) => setActiveDocKey(doc)} />
+        <InsightsSection
+          activeArticle={activeArticle}
+          onSelectArticle={setActiveArticle}
+          onSelectPackage={(pkg) => setSelectedPackage(pkg)}
+        />
         <ContactAndFooter
           language={language}
           onChangeLanguage={setLanguage}
           onOpenDocument={(doc) => setActiveDocKey(doc)}
           onOpenOrderLookup={() => setOrderLookupOpen(true)}
+          onOpenMerchantDesk={() => setMerchantDeskOpen(true)}
+          onOpenWallet={() => {
+            setWalletSuggestedAmount(null);
+            setWalletOpen(true);
+          }}
           prefilledTopic={prefilledTopic}
         />
       </main>
@@ -278,6 +388,13 @@ export default function App() {
         onApplyCoupon={handleApplyCoupon}
         onRemoveCoupon={() => setCouponCode(null)}
         onOrderPlaced={handleOrderPlaced}
+        walletToken={walletToken}
+        walletAccount={walletAccount}
+        onOpenWallet={(suggestedAmt) => {
+          setWalletSuggestedAmount(suggestedAmt ?? null);
+          setWalletOpen(true);
+        }}
+        onWalletUpdated={(acc) => setWalletAccount(acc)}
       />
 
       <OrderLookupModal
@@ -290,6 +407,29 @@ export default function App() {
         docKey={activeDocKey}
         onClose={() => setActiveDocKey(null)}
         onJumpToEnquiry={handleJumpToEnquiry}
+      />
+
+      <MerchantDeskModal
+        open={merchantDeskOpen}
+        onClose={() => setMerchantDeskOpen(false)}
+      />
+
+      <WalletModal
+        open={walletOpen}
+        onClose={() => setWalletOpen(false)}
+        walletToken={walletToken}
+        walletAccount={walletAccount}
+        suggestedAmount={walletSuggestedAmount}
+        onWalletAuthenticated={(token, acc) => {
+          setWalletToken(token);
+          setWalletAccount(acc);
+          showToast(`Wallet unlocked for +91 ${acc.phone}`);
+        }}
+        onWalletUpdated={(acc) => setWalletAccount(acc)}
+        onWalletLocked={() => {
+          setWalletToken(null);
+          setWalletAccount(null);
+        }}
       />
 
       {toastMessage && (

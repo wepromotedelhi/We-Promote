@@ -9,6 +9,8 @@ interface ContactAndFooterProps {
   onChangeLanguage: (lang: LanguageCode) => void;
   onOpenDocument: (doc: InfoDocumentKey) => void;
   onOpenOrderLookup: () => void;
+  onOpenMerchantDesk: () => void;
+  onOpenWallet: () => void;
   prefilledTopic: string | null;
 }
 
@@ -30,6 +32,8 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
   onChangeLanguage,
   onOpenDocument,
   onOpenOrderLookup,
+  onOpenMerchantDesk,
+  onOpenWallet,
   prefilledTopic,
 }) => {
   const [name, setName] = useState('');
@@ -110,12 +114,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                   <div className="text-zinc-900">
                     <a href="mailto:info@wepromote.co.in" className="block hover:text-blue-700">
                       info@wepromote.co.in
-                    </a>
-                    <a
-                      href="mailto:wepromote.co.in@gmail.com"
-                      className="mt-1 block hover:text-blue-700"
-                    >
-                      wepromote.co.in@gmail.com
                     </a>
                   </div>
                 </div>
@@ -373,6 +371,20 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                 >
                   Track Order
                 </button>
+                <button
+                  type="button"
+                  onClick={onOpenWallet}
+                  className="text-left text-zinc-400 hover:text-white"
+                >
+                  My Wallet
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenMerchantDesk}
+                  className="text-left text-zinc-400 hover:text-white"
+                >
+                  Merchant Desk
+                </button>
               </div>
             </div>
 
@@ -382,7 +394,6 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                 <p className="font-mono text-zinc-300">+91 7303066575</p>
                 <p className="font-mono text-zinc-300">+91 9811959469</p>
                 <p>info@wepromote.co.in</p>
-                <p>wepromote.co.in@gmail.com</p>
                 <p className="pt-1 text-xs leading-relaxed text-zinc-500">
                   A 17 Basement Naraina Vihar Main Road, New Delhi, 110028
                 </p>

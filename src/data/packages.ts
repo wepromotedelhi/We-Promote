@@ -1,4 +1,7 @@
 import { PackageCategory, ServicePackage } from '../types/store';
+import { MERCHANT_UPI_ID, MERCHANT_UPI_NAME } from './packagePricing';
+
+export { MERCHANT_UPI_ID, MERCHANT_UPI_NAME };
 
 export const PACKAGE_CATEGORIES: PackageCategory[] = [
   'All',
@@ -15,9 +18,6 @@ export const PACKAGE_CATEGORIES: PackageCategory[] = [
 export const BRAND_LOGO_URL = '/assets/aistudio/Untitled_Design_-_2026-12-03T195209.659_9aca141d.png';
 export const HERO_STUDIO_IMAGE = '/src/assets/images/hero_agency_studio_1796299200594.jpg';
 export const SAMPLE_VIDEO_IMAGE = '/src/assets/images/sample_video_production_1796299201499.jpg';
-
-export const MERCHANT_UPI_ID = 'chhayainfo@ptaxis';
-export const MERCHANT_UPI_NAME = 'WePromote';
 
 export function buildUpiDeepLink(params: {
   amount: number;
@@ -621,7 +621,7 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
     boughtCountNumeric: 600,
     ctaLabel: 'View Products',
     shortDescription:
-      'Conversion-focused online store with Razorpay/UPI checkout, product variations, coupon engine, and shipping integration.',
+      'Conversion-focused online store with Direct UPI checkout, product variations, coupon engine, and shipping integration.',
     deliverables: [
       'Mobile-first product catalog & checkout flow',
       'UPI / Card payment gateway & coupon integration',

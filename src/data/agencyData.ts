@@ -1,4 +1,5 @@
 import {
+  AgencyArticle,
   ClientBrand,
   ClientReview,
   EmbeddedInstagramReel,
@@ -365,64 +366,68 @@ export const CLIENT_BRANDS: ClientBrand[] = [
 export const INFO_DOCUMENTS: Record<InfoDocumentKey, InfoDocument> = {
   about: {
     key: 'about',
-    title: 'About WePromote',
-    subtitle: 'Full-Stack Digital Marketing & Brand Growth Studio — New Delhi',
+    title: 'About Us — WePromote (by Chhaya Infosystems)',
+    subtitle: 'Trusted IT Service Provider & Digital Marketing Studio — New Delhi',
     actionLabel: 'Contact Our Team',
     actionTopic: 'General Agency Enquiry',
     sections: [
       {
         heading: 'Who We Are',
-        body: 'At WePromote (wepromote.co.in), we believe in empowering businesses with technology and innovation. Based in Naraina Vihar, New Delhi, we provide end-to-end digital marketing packages that help brands establish, grow, and succeed in today’s competitive digital landscape.',
+        body: 'We Promote (wepromote.co.in), operated by Chhaya Infosystems, is a trusted IT service provider and full-stack digital marketing agency that offers end-to-end technology and growth solutions designed to meet the unique needs of startups, small businesses, and large enterprises.',
       },
       {
-        heading: 'Why Productized Marketing Packages',
-        body: 'Instead of opaque agency retainers, WePromote offers transparent, fixed-scope packages across Instagram, YouTube, Google Business Profile, WhatsApp Marketing, Website Design, and Marketplace Reputation—so businesses of every size can launch campaigns within hours.',
+        heading: '20+ Years Expertise & 500+ Corporate Clients',
+        body: 'Backed by over two decades of combined IT and digital marketing expertise, our team has served more than 500 corporate clients across beauty, healthcare, e-commerce, steel, industrial manufacturing, and retail sectors.',
+      },
+      {
+        heading: 'Why Productized Online Packages',
+        body: 'Alongside custom retainers, WePromote offers transparent, fixed-scope packages across Instagram, YouTube, Google Business Profile, WhatsApp Marketing, Website Design, SEO, and Marketplace Reviews so brands can launch campaigns cleanly in INR.',
       },
       {
         heading: 'Headquarters & Reach',
-        body: 'Office: A 17 Basement Naraina Vihar Main Road, New Delhi, 110028. Serving over 40,000+ monthly package orders across Delhi NCR, Mumbai, Bengaluru, and pan-India D2C brands.',
+        body: 'Office: A 17 Basement Naraina Vihar Main Road, New Delhi, 110028. Direct support on +91 7303066575, +91 9811959469, 011-41414663, and info@wepromote.co.in.',
       },
     ],
   },
   ceo: {
     key: 'ceo',
     title: 'CEO & Founder',
-    subtitle: 'Leadership & Vision at WePromote',
+    subtitle: 'Leadership & Vision · WePromote by Chhaya Infosystems',
     actionLabel: 'Message Leadership Desk',
     actionTopic: 'Partnership / Founder Enquiry',
     sections: [
       {
         heading: 'Founder’s Vision',
-        body: 'WePromote was established with a straightforward commitment: make reliable digital growth infrastructure—clean websites, verified Google listings, high-retention social campaigns, and WhatsApp commerce—accessible to Indian entrepreneurs at transparent prices.',
+        body: 'Built under Chhaya Infosystems, WePromote was created with a clear commitment: empower businesses with reliable IT infrastructure and measurable digital growth—from high-converting websites and verified Google listings to AI-assisted Reels and WhatsApp commerce—at honest prices.',
       },
       {
         heading: 'Agency Standards & Accountability',
-        body: 'Every package ordered through wepromote.co.in is backed by dedicated execution specialists in New Delhi, transparent delivery windows, and direct telephone & WhatsApp support.',
+        body: 'Every package ordered through wepromote.co.in is managed by execution specialists at our Naraina Vihar, New Delhi studio with documented deliverables, clear timelines, and direct phone & WhatsApp escalation.',
       },
       {
         heading: 'Direct Leadership Desk',
-        body: 'For enterprise partnerships, agency white-labeling, or strategic consultations, reach our leadership desk at info@wepromote.co.in or +91 9811959469.',
+        body: 'For enterprise partnerships, agency white-labeling, or corporate digital transformation consultations, connect via info@wepromote.co.in or +91 9811959469.',
       },
     ],
   },
   careers: {
     key: 'careers',
     title: 'Careers at WePromote',
-    subtitle: 'Join our New Delhi digital studio',
+    subtitle: 'Join our New Delhi digital & IT studio',
     actionLabel: 'Apply via Enquiry Form',
     actionTopic: 'Career Application',
     sections: [
       {
         heading: 'Open Roles (New Delhi / Hybrid)',
-        body: 'We hire Social Media Strategists, Performance Marketers (Meta & Google Ads), Short-Form Video Editors, WordPress / React Developers, and Client Success Coordinators at our Naraina Vihar studio.',
+        body: 'We hire Social Media Strategists, Performance Marketers (Meta & Google Ads), Short-Form Video Creators, WordPress / React Developers, Business Development Executives, and Client Success Coordinators at our Naraina Vihar studio.',
       },
       {
         heading: 'What We Look For',
-        body: 'Hands-on execution speed, clean visual taste, comfort with Indian D2C & local business funnels, and clear client communication in English and Hindi.',
+        body: 'Hands-on execution speed, strong Reels and creative production sense, familiarity with Indian D2C and local business funnels, and clear client communication in English and Hindi.',
       },
       {
         heading: 'How to Apply',
-        body: 'Send your portfolio or resume with the subject line matching your preferred role to info@wepromote.co.in or wepromote.co.in@gmail.com.',
+        body: 'Send your portfolio or resume with the subject line matching your preferred role to info@wepromote.co.in.',
       },
     ],
   },
@@ -439,7 +444,7 @@ export const INFO_DOCUMENTS: Record<InfoDocumentKey, InfoDocument> = {
       },
       {
         heading: 'Live Campaign Practicum',
-        body: 'Participants work directly on real campaign briefs, creative testing, and analytics reporting rather than outdated theory slides.',
+        body: 'Participants work directly on real campaign briefs, creative testing, and analytics reporting alongside experienced WePromote & Chhaya Infosystems specialists.',
       },
       {
         heading: 'Batch Enquiries',
@@ -450,46 +455,126 @@ export const INFO_DOCUMENTS: Record<InfoDocumentKey, InfoDocument> = {
   privacy: {
     key: 'privacy',
     title: 'Privacy Policy',
-    subtitle: 'How WePromote handles client campaign data',
+    subtitle: 'How WePromote (Chhaya Infosystems) protects client data',
     sections: [
       {
         heading: 'Information We Collect',
-        body: 'We collect only the contact details (name, phone number, email address) and public profile URLs required to fulfill your selected marketing package or design brief. We never request personal social account passwords for view, like, or subscriber packages.',
+        body: 'We collect personal and business information provided directly by clients—such as contact names, phone numbers, email addresses, billing/UPI transaction references, and public brand URLs—strictly to manage, deliver, and customize IT and digital marketing services.',
       },
       {
-        heading: 'Data Confidentiality',
-        body: 'Client campaign lists, ad account details, and WhatsApp broadcast creatives remain strictly confidential and are never resold or shared with third-party brokers.',
+        heading: 'Confidentiality & Partner Controls',
+        body: 'Client campaign data, leads, and billing records remain strictly confidential and are never sold or rented to third parties. Data is shared only where required by law or with trusted execution partners bound by confidentiality obligations.',
+      },
+      {
+        heading: 'Account Safety',
+        body: 'We never ask for personal social login passwords for Reels view, like, follower, or YouTube growth packages.',
       },
     ],
   },
   terms: {
     key: 'terms',
     title: 'Terms & Conditions',
-    subtitle: 'Service terms for wepromote.co.in packages',
+    subtitle: 'Service terms for wepromote.co.in & Chhaya Infosystems',
     sections: [
       {
-        heading: 'Order Fulfillment',
-        body: 'Orders begin processing once accurate public URLs or business briefs are provided. Delivery timelines vary by package tier (2 hours for Reels views up to 14 days for custom website builds).',
+        heading: 'Client Obligations & Access',
+        body: 'Clients must provide accurate business details, timely creative approvals, and required platform access so our team can execute campaigns cleanly within committed turnaround windows.',
+      },
+      {
+        heading: 'Payments & Scope Changes',
+        body: 'Orders and milestone invoices must be cleared per the agreed schedule; delayed payments may pause active campaign management. Any deliverables requested outside the original package scope must be documented and may carry supplementary charges.',
       },
       {
         heading: 'Promotional Codes',
-        body: 'Coupon code FIRST100 provides a 10% discount across eligible online packages at checkout and cannot be combined with custom enterprise quotes.',
+        body: 'Coupon code FIRST100 applies a 10% discount across online packages at checkout and cannot be stacked with custom enterprise retainer quotes.',
       },
     ],
   },
   refund: {
     key: 'refund',
     title: 'Refund Policy',
-    subtitle: 'Transparent resolution & replacement commitment',
+    subtitle: 'Clear resolution policy for wepromote.co.in orders',
     sections: [
       {
-        heading: 'Eligibility',
-        body: 'If a scheduled package cannot be initiated due to technical constraints or non-delivery within the stated maximum turnaround window, clients are eligible for a full credit or refund to their original payment method within 5–7 business days.',
+        heading: 'Refund Eligibility',
+        body: 'Refunds apply strictly to services that have not yet been initiated or verified cases where predetermined contractual deliverables could not be fulfilled within the stated maximum delivery window.',
       },
       {
-        heading: 'Refill & Support',
-        body: 'Eligible follower and subscriber tiers include 30-day refill protection. Contact support at info@wepromote.co.in or +91 7303066575 with your Order ID for immediate assistance.',
+        heading: 'Non-Refundable Items',
+        body: 'Completed design/development work, third-party ad budgets already deployed (Meta/Google Ads), delays caused by pending client approvals, and subjective algorithmic reach variations are non-refundable.',
+      },
+      {
+        heading: 'Request Window & Refill Support',
+        body: 'Refund requests must be submitted in writing within 7 days of invoice or service start date to info@wepromote.co.in (reviewed within 10 business days). Eligible follower and subscriber tiers include 30-day refill support.',
       },
     ],
   },
 };
+
+export const AGENCY_ARTICLES: AgencyArticle[] = [
+  {
+    id: 'art-unlocking-creativity',
+    slug: 'unlocking-creativity-embrace-your-inner-artist',
+    title: 'Unlocking Creativity: Embrace Your Inner Artist',
+    publishedAt: '11 Nov 2023',
+    category: 'Creative Strategy & Branding',
+    readTime: '3 min read',
+    excerpt:
+      'Why authentic visual storytelling and crisp short-form motion consistently outperform generic templates across Indian D2C and local service feeds.',
+    relatedPackageId: 'graphics-design-social',
+    paragraphs: [
+      'Most small business feeds look identical because brands rely on rigid stock templates that audiences scroll past in half a second. Unlocking real creative performance begins by translating your shop floor, founder voice, and real customer proof into distinct visual hooks.',
+      'At WePromote’s Naraina Vihar studio, our designers pair typography hierarchy with rapid Reels pacing—showing the actual product problem in the first three seconds before presenting the price or WhatsApp call-to-action.',
+      'Whether launching festive offers or building an annual catalog, consistent visual art direction reduces paid cost-per-click and increases organic saves and forwards on Instagram and WhatsApp.',
+    ],
+  },
+  {
+    id: 'art-exploring-new-horizons',
+    slug: 'exploring-new-horizons-adventures-await',
+    title: 'Exploring New Horizons: Adventures Await',
+    publishedAt: '11 Nov 2023',
+    category: 'Business Expansion & Performance',
+    readTime: '4 min read',
+    excerpt:
+      'How regional retailers, clinics, and B2B suppliers expand beyond neighborhood word-of-mouth into multi-city online demand.',
+    relatedPackageId: 'meta-google-performance-ads',
+    paragraphs: [
+      'Scaling from one local market in Delhi NCR to pan-India enquiries requires aligning three channels simultaneously: a fast mobile storefront, targeted Meta and Google Ads, and automated WhatsApp follow-up.',
+      'Over 500 corporate and SME clients working with Chhaya Infosystems and WePromote started with a single local city campaign before opening wholesale and retail pipelines across North, West, and South India.',
+      'Testing new markets works best in tight 30-day sprints with clear INR ad-credit budgets and real-time conversion tracking rather than multi-month blind retainers.',
+    ],
+  },
+  {
+    id: 'art-beyond-the-surface',
+    slug: 'beyond-the-surface-unveiling-hidden-gems',
+    title: 'Beyond the Surface: Unveiling Hidden Gems',
+    publishedAt: '16 Nov 2026',
+    category: 'Local SEO & Google Maps',
+    readTime: '3 min read',
+    excerpt:
+      'Uncovering high-intent local search opportunities inside Google Business Profile listings, customer reviews, and niche marketplace keywords.',
+    relatedPackageId: 'google-listing-correction',
+    paragraphs: [
+      'For service businesses, clinics, and B2B showrooms, your most profitable traffic rarely comes from viral posts—it comes from customers searching high-intent terms like "near me" on Google Search and Maps.',
+      'Going beyond basic profile setup means auditing primary and secondary categories, fixing duplicate or suspended pins, publishing weekly photo updates, and maintaining steady verified customer reviews.',
+      'Once your Google Business Profile ranks in the top three Map Pack positions, call requests and direction taps compound month over month without paying for every click.',
+    ],
+  },
+  {
+    id: 'art-navigating-the-unknown',
+    slug: 'navigating-the-unknown-a-journey-discovery',
+    title: 'Navigating the Unknown: A Journey Discovery',
+    publishedAt: '16 Nov 2026',
+    category: 'AI Search & Future Discovery',
+    readTime: '4 min read',
+    excerpt:
+      'Preparing your business website, structured Schema data, and brand mentions so both Google and AI assistants recommend your company.',
+    relatedPackageId: 'technical-onpage-seo',
+    paragraphs: [
+      'Buyer discovery is shifting rapidly from ten blue links to conversational recommendations inside ChatGPT, Gemini AI Overviews, and voice search.',
+      'To be recommended reliably, a brand needs verified entity consistency—clear service pages, structured Schema markup, authentic marketplace reviews, and authoritative directory citations across the web.',
+      'WePromote combines 20+ years of IT architecture heritage with modern AI-search optimization so emerging brands get discovered first wherever buyers search.',
+    ],
+  },
+];
+

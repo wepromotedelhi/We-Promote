@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Menu, ShoppingBag, X } from 'lucide-react';
+import { Check, Copy, Menu, ShoppingBag, Wallet, X } from 'lucide-react';
 import { UI_COPY } from '../data/agencyData';
 import { BRAND_LOGO_URL, formatINR } from '../data/packages';
 import { LanguageCode } from '../types/store';
@@ -8,7 +8,9 @@ interface NavbarProps {
   language: LanguageCode;
   cartCount: number;
   cartTotal: number;
+  walletBalance: number | null;
   onOpenCart: () => void;
+  onOpenWallet: () => void;
   promoBannerVisible: boolean;
   onDismissPromo: () => void;
   onApplyFirst100: () => void;
@@ -19,7 +21,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   language,
   cartCount,
   cartTotal,
+  walletBalance,
   onOpenCart,
+  onOpenWallet,
   promoBannerVisible,
   onDismissPromo,
   onApplyFirst100,
@@ -115,7 +119,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenWallet}
+              aria-label="Open WePromote Wallet"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 whitespace-nowrap shrink-0"
+            >
+              <Wallet className="h-4 w-4 text-blue-700 shrink-0" />
+              <span className="font-mono tabular-nums">
+                {walletBalance !== null ? formatINR(walletBalance) : 'Wallet'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenCart}

@@ -1,17 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
+  FileText,
   MessageCircle,
   Minus,
   Plus,
   Tag,
   Trash2,
+  Wallet,
   X,
 } from 'lucide-react';
 import { BRAND_LOGO_URL, formatINR, MERCHANT_UPI_ID } from '../data/packages';
-import { CartItem, PlacedOrder } from '../types/store';
+import { CartItem, PlacedOrder, WalletAccountSummary } from '../types/store';
+import {
+  buildOwnerWhatsAppMessage,
+  buildOwnerWhatsAppUrl,
+  downloadOrderHtmlInvoice,
+  downloadOrderTextReceipt,
+} from '../utils/receipt';
 import { UpiPaymentGateway } from './UpiPaymentGateway';
 
 interface CartDrawerProps {
@@ -25,9 +35,13 @@ interface CartDrawerProps {
   onApplyCoupon: (code: string) => boolean;
   onRemoveCoupon: () => void;
   onOrderPlaced: (order: PlacedOrder) => void;
+  walletToken: string | null;
+  walletAccount: WalletAccountSummary | null;
+  onOpenWallet: (suggestedAmount?: number) => void;
+  onWalletUpdated: (account: WalletAccountSummary) => void;
 }
 
-type PaymentMode = 'upi' | 'whatsapp';
+type PaymentMode = 'upi' | 'wallet' | 'whatsapp';
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
@@ -40,6 +54,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onApplyCoupon,
   onRemoveCoupon,
   onOrderPlaced,
+  walletToken,
+  walletAccount,
+  onOpenWallet,
+  onWalletUpdated,
 }) => {
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{ type: 'error' | 'ok'; text: string } | null>(
@@ -57,6 +75,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [businessName, setBusinessName] = useState('');
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('upi');
   const [formError, setFormError] = useState('');
+  const [payingWithWallet, setPayingWithWallet] = useState(false);
+  const [copiedOrderMsg, setCopiedOrderMsg] = useState(false);
+  const [ownerAlertStatus, setOwnerAlertStatus] = useState<{
+    waMeUrl?: string;
+  } | null>(null);
+  const autoWaAnchorRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -97,7 +121,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
-  const finalizeOrder = (opts: { orderId: string; utrNumber?: string }) => {
+  const finalizeOrder = (opts: {
+    orderId: string;
+    utrNumber?: string;
+    autoDetected?: boolean;
+    verifiedAmount?: number;
+    ownerAlert?: {
+      waMeUrl?: string;
+    };
+  }) => {
+    const itemsSnapshot = [...items];
+    const confirmedTotal =
+      typeof opts.verifiedAmount === 'number' ? opts.verifiedAmount : finalTotal;
     const newOrder: PlacedOrder = {
       orderId: opts.orderId,
       createdAt: new Date().toLocaleString('en-IN'),
@@ -108,25 +143,65 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       paymentMethod:
         paymentMode === 'upi'
           ? `UPI Instant (${MERCHANT_UPI_ID})`
-          : 'Confirm via WhatsApp Desk (+91 7303066575)',
+          : paymentMode === 'wallet'
+            ? 'WePromote Wallet (Instant Balance)'
+            : 'Confirm via WhatsApp Desk (+91 7303066575)',
       upiId: paymentMode === 'upi' ? MERCHANT_UPI_ID : undefined,
       utrNumber: opts.utrNumber,
-      items: [...items],
+      items: itemsSnapshot,
       subtotal,
       discountApplied: discountAmount,
-      totalPaid: finalTotal,
-      status: opts.utrNumber
-        ? 'Payment Submitted · UTR Recorded'
-        : 'Confirmed · Onboarding Scheduled',
+      totalPaid: confirmedTotal,
+      status: opts.autoDetected
+        ? 'Confirmed · Onboarding Scheduled'
+        : opts.utrNumber
+          ? 'Payment Submitted · UTR Recorded'
+          : 'Confirmed · Onboarding Scheduled',
     };
 
+    const instantWaUrl = opts.ownerAlert?.waMeUrl || buildOwnerWhatsAppUrl(newOrder);
+    setOwnerAlertStatus({ waMeUrl: instantWaUrl });
+    setCopiedOrderMsg(false);
     setReceipt(newOrder);
     onOrderPlaced(newOrder);
     onClearCart();
     setCheckoutStep('receipt');
+
+    if (autoWaAnchorRef.current) {
+      autoWaAnchorRef.current.href = instantWaUrl;
+      autoWaAnchorRef.current.click();
+    }
+
+    void fetch('/api/orders/notify-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: newOrder.orderId,
+        items: itemsSnapshot.map((it) => ({
+          packageId: it.packageId,
+          variantId: it.variantId,
+          quantity: it.quantity,
+        })),
+        couponCode,
+        customerName: newOrder.customerName,
+        customerPhone: newOrder.phone,
+        customerEmail: newOrder.email,
+        businessName: newOrder.businessName,
+        paymentMethod: newOrder.paymentMethod,
+        utrNumber: opts.utrNumber,
+        statusLabel: newOrder.status,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { waMeUrl?: string } | null) => {
+        if (data?.waMeUrl) {
+          setOwnerAlertStatus({ waMeUrl: data.waMeUrl });
+        }
+      })
+      .catch(() => {});
   };
 
-  const handleCheckoutFormSubmit = (e: React.FormEvent) => {
+  const handleCheckoutFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
 
@@ -151,57 +226,78 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
 
+    if (paymentMode === 'wallet') {
+      if (!walletToken || !walletAccount) {
+        setFormError('Unlock your WePromote Wallet first to pay using wallet balance.');
+        onOpenWallet(finalTotal);
+        return;
+      }
+      if (walletAccount.balance + 0.001 < finalTotal) {
+        const shortfall = Number(Math.max(0.01, finalTotal - walletAccount.balance).toFixed(2));
+        setFormError(
+          `Insufficient wallet balance (${formatINR(walletAccount.balance)}). Add ${formatINR(shortfall)} via UPI.`
+        );
+        return;
+      }
+
+      setPayingWithWallet(true);
+      try {
+        const res = await fetch('/api/wallet/pay-order', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${walletToken}`,
+          },
+          body: JSON.stringify({
+            orderId: generatedId,
+            items: items.map((it) => ({
+              packageId: it.packageId,
+              variantId: it.variantId,
+              quantity: it.quantity,
+            })),
+            couponCode,
+            customerName: customerName.trim(),
+            customerPhone: phone.trim(),
+            customerEmail: email.trim(),
+            businessName: businessName.trim(),
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          wallet?: WalletAccountSummary;
+          order?: { utrNumber?: string; amount?: number };
+          ownerAlert?: {
+            deliveryStatus?: 'sent_auto' | 'ready_whatsapp_link';
+            waMeUrl?: string;
+          };
+        };
+        if (!res.ok || !data.ok) {
+          setFormError(data.error || 'Could not complete wallet payment.');
+          return;
+        }
+        if (data.wallet) {
+          onWalletUpdated(data.wallet);
+        }
+        finalizeOrder({
+          orderId: generatedId,
+          utrNumber: data.order?.utrNumber || `WLT-${generatedId.slice(3)}`,
+          autoDetected: true,
+          verifiedAmount: data.order?.amount ?? finalTotal,
+          ownerAlert: data.ownerAlert,
+        });
+      } catch {
+        setFormError('Network error processing wallet payment.');
+      } finally {
+        setPayingWithWallet(false);
+      }
+      return;
+    }
+
     finalizeOrder({ orderId: generatedId });
   };
 
-  const handleDownloadInvoice = () => {
-    if (!receipt) return;
-    const lines = [
-      'WEPROMOTE DIGITAL MARKETING AGENCY (wepromote.co.in)',
-      'A 17 Basement Naraina Vihar Main Road, New Delhi, 110028',
-      'Support: +91 7303066575 | +91 9811959469 | info@wepromote.co.in',
-      '------------------------------------------------------------',
-      `Order ID: #${receipt.orderId}`,
-      `Date: ${receipt.createdAt}`,
-      `Customer: ${receipt.customerName}`,
-      `Business: ${receipt.businessName}`,
-      `Phone: ${receipt.phone}`,
-      `Email: ${receipt.email}`,
-      `Payment Method: ${receipt.paymentMethod}`,
-      ...(receipt.upiId ? [`UPI ID: ${receipt.upiId}`] : []),
-      ...(receipt.utrNumber ? [`UPI UTR / Ref: ${receipt.utrNumber}`] : []),
-      '------------------------------------------------------------',
-      'ITEMS:',
-      ...receipt.items.map(
-        (it) =>
-          `- ${it.packageTitle} (${it.variantLabel}) x${it.quantity} = ${formatINR(it.unitPrice * it.quantity)}`
-      ),
-      '------------------------------------------------------------',
-      `Subtotal: ${formatINR(receipt.subtotal)}`,
-      ...(receipt.discountApplied > 0
-        ? [`Discount (FIRST100): -${formatINR(receipt.discountApplied)}`]
-        : []),
-      `Total Paid / Payable: ${formatINR(receipt.totalPaid)}`,
-      '------------------------------------------------------------',
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${receipt.orderId}-WePromote-Receipt.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
-  const whatsappOrderText = receipt
-    ? encodeURIComponent(
-        `Hello WePromote, I placed Order #${receipt.orderId} (${formatINR(receipt.totalPaid)}) for ${receipt.items
-          .map((i) => `${i.packageTitle} [${i.variantLabel}]`)
-          .join(', ')}.${receipt.utrNumber ? ` UPI UTR: ${receipt.utrNumber} (Paid to ${MERCHANT_UPI_ID}).` : ''} Name: ${receipt.customerName}, Phone: ${receipt.phone}`
-      )
-    : '';
 
   return (
     <div
@@ -300,24 +396,66 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
+                <p className="font-semibold">
+                  Order Logged &amp; WhatsApp Ready for Owner (+91 7303066575)
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-emerald-900/80">
+                  Your order details are saved directly on the WePromote Merchant Desk. If WhatsApp did not open automatically on your device, tap the green button below to send directly to +91 7303066575.
+                </p>
+              </div>
+
               <div className="space-y-2.5">
                 <a
-                  href={`https://wa.me/917303066575?text=${whatsappOrderText}`}
+                  href={ownerAlertStatus?.waMeUrl || buildOwnerWhatsAppUrl(receipt)}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Send Order &amp; UTR on WhatsApp</span>
+                  <span>Send Order on WhatsApp (+91 7303066575)</span>
                 </a>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => downloadOrderHtmlInvoice(receipt)}
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+                  >
+                    <Download className="h-4 w-4 shrink-0" />
+                    <span>Official Receipt (PDF/HTML)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadOrderTextReceipt(receipt)}
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 hover:bg-zinc-50"
+                  >
+                    <FileText className="h-4 w-4 shrink-0" />
+                    <span>Text Receipt (.txt)</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
-                  onClick={handleDownloadInvoice}
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50"
+                  onClick={() => {
+                    void navigator.clipboard
+                      ?.writeText(buildOwnerWhatsAppMessage(receipt))
+                      .then(() => setCopiedOrderMsg(true))
+                      .catch(() => {});
+                  }}
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
                 >
-                  <Download className="h-4 w-4" />
-                  <span>Download Receipt (.txt)</span>
+                  {copiedOrderMsg ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-700" />
+                      <span className="text-emerald-700">Order Details Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Order Summary</span>
+                    </>
+                  )}
                 </button>
 
                 <button
@@ -352,9 +490,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <UpiPaymentGateway
               orderId={pendingOrderId}
               amount={finalTotal}
+              items={items}
+              couponCode={couponCode}
               customerName={customerName.trim()}
-              onConfirmUtr={(utr) =>
-                finalizeOrder({ orderId: pendingOrderId, utrNumber: utr })
+              customerPhone={phone.trim()}
+              customerEmail={email.trim()}
+              businessName={businessName.trim()}
+              onConfirmUtr={(utr, autoDetected, verifiedAmount) =>
+                finalizeOrder({
+                  orderId: pendingOrderId,
+                  utrNumber: utr,
+                  autoDetected,
+                  verifiedAmount,
+                })
               }
               onBack={() => setCheckoutStep('checkout')}
             />
@@ -451,6 +599,74 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <div className="mt-0.5 text-[11px] text-zinc-500">
                         Scan live QR or pay via GPay, PhonePe, Paytm, BHIM
                       </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                      paymentMode === 'wallet'
+                        ? 'border-blue-700 bg-blue-50/40'
+                        : 'border-zinc-200 bg-white hover:border-zinc-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-mode"
+                      checked={paymentMode === 'wallet'}
+                      onChange={() => setPaymentMode('wallet')}
+                      className="mt-0.5 h-4 w-4 accent-blue-700"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-zinc-950">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Wallet className="h-3.5 w-3.5 text-blue-700" />
+                          <span>WePromote Prepaid Wallet</span>
+                        </span>
+                        {walletAccount && (
+                          <span className="font-mono text-blue-700 tabular-nums">
+                            {formatINR(walletAccount.balance)}
+                          </span>
+                        )}
+                      </div>
+                      {!walletAccount ? (
+                        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-zinc-500">
+                          <span>Pay 1-click from prepaid wallet funds</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onOpenWallet(finalTotal);
+                            }}
+                            className="font-semibold text-blue-700 hover:underline"
+                          >
+                            Unlock Wallet
+                          </button>
+                        </div>
+                      ) : walletAccount.balance + 0.001 < finalTotal ? (
+                        <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-amber-700">
+                          <span>
+                            Need {formatINR(Math.max(0, finalTotal - walletAccount.balance))} more
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onOpenWallet(
+                                Number(
+                                  Math.max(0.01, finalTotal - walletAccount.balance).toFixed(2)
+                                )
+                              );
+                            }}
+                            className="font-semibold text-blue-700 hover:underline"
+                          >
+                            Add Funds via UPI
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mt-0.5 text-[11px] text-emerald-700">
+                          Sufficient balance · Order confirms immediately
+                        </div>
+                      )}
                     </div>
                   </label>
 
@@ -648,16 +864,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <button
                   type="submit"
                   form="checkout-form"
-                  className="h-11 flex-1 rounded-lg bg-blue-700 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+                  disabled={payingWithWallet}
+                  className="h-11 flex-1 rounded-lg bg-blue-700 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
                 >
                   {paymentMode === 'upi'
                     ? `Pay via UPI · ${formatINR(finalTotal)}`
-                    : `Confirm Order · ${formatINR(finalTotal)}`}
+                    : paymentMode === 'wallet'
+                      ? payingWithWallet
+                        ? 'Processing Wallet...'
+                        : `Pay via Wallet · ${formatINR(finalTotal)}`
+                      : `Confirm Order · ${formatINR(finalTotal)}`}
                 </button>
               </div>
             )}
           </div>
         )}
+        <a
+          ref={autoWaAnchorRef}
+          href="https://wa.me/917303066575"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
+        >
+          Send WhatsApp Alert
+        </a>
       </div>
     </div>
   );

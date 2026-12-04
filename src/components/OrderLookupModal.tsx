@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { PackageCheck, Search, X } from 'lucide-react';
+import { Download, FileText, MessageCircle, PackageCheck, Search, X } from 'lucide-react';
 import { BRAND_LOGO_URL, formatINR } from '../data/packages';
 import { PlacedOrder } from '../types/store';
+import {
+  buildOwnerWhatsAppUrl,
+  downloadOrderHtmlInvoice,
+  downloadOrderTextReceipt,
+} from '../utils/receipt';
 
 interface OrderLookupModalProps {
   open: boolean;
@@ -133,6 +138,34 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                   <div className="mt-2.5 flex justify-between border-t border-zinc-200 pt-2 text-xs font-bold text-zinc-950">
                     <span>Total</span>
                     <span className="font-mono tabular-nums">{formatINR(order.totalPaid)}</span>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => downloadOrderHtmlInvoice(order)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-700 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-blue-800"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download Official Receipt</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadOrderTextReceipt(order)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-100"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>.TXT</span>
+                    </button>
+                    <a
+                      href={buildOwnerWhatsAppUrl(order)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>WhatsApp Owner</span>
+                    </a>
                   </div>
                 </div>
               ))}
