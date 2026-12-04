@@ -10,8 +10,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { formatINR } from '../data/packages';
+import { BRAND_LOGO_URL, formatINR, MERCHANT_UPI_ID } from '../data/packages';
 import { CartItem, PlacedOrder } from '../types/store';
+import { UpiPaymentGateway } from './UpiPaymentGateway';
 
 interface CartDrawerProps {
   open: boolean;
@@ -25,6 +26,8 @@ interface CartDrawerProps {
   onRemoveCoupon: () => void;
   onOrderPlaced: (order: PlacedOrder) => void;
 }
+
+type PaymentMode = 'upi' | 'whatsapp';
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
@@ -42,14 +45,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [couponFeedback, setCouponFeedback] = useState<{ type: 'error' | 'ok'; text: string } | null>(
     null
   );
-  const [checkoutStep, setCheckoutStep] = useState<'cart' | 'checkout' | 'receipt'>('cart');
+  const [checkoutStep, setCheckoutStep] = useState<'cart' | 'checkout' | 'upi-pay' | 'receipt'>(
+    'cart'
+  );
   const [receipt, setReceipt] = useState<PlacedOrder | null>(null);
+  const [pendingOrderId, setPendingOrderId] = useState<string>('');
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [businessName, setBusinessName] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('UPI / QR Instant Payment');
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>('upi');
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -91,7 +97,36 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
-  const handleCompleteOrder = (e: React.FormEvent) => {
+  const finalizeOrder = (opts: { orderId: string; utrNumber?: string }) => {
+    const newOrder: PlacedOrder = {
+      orderId: opts.orderId,
+      createdAt: new Date().toLocaleString('en-IN'),
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      businessName: businessName.trim() || 'Direct Brand Order',
+      paymentMethod:
+        paymentMode === 'upi'
+          ? `UPI Instant (${MERCHANT_UPI_ID})`
+          : 'Confirm via WhatsApp Desk (+91 7303066575)',
+      upiId: paymentMode === 'upi' ? MERCHANT_UPI_ID : undefined,
+      utrNumber: opts.utrNumber,
+      items: [...items],
+      subtotal,
+      discountApplied: discountAmount,
+      totalPaid: finalTotal,
+      status: opts.utrNumber
+        ? 'Payment Submitted · UTR Recorded'
+        : 'Confirmed · Onboarding Scheduled',
+    };
+
+    setReceipt(newOrder);
+    onOrderPlaced(newOrder);
+    onClearCart();
+    setCheckoutStep('receipt');
+  };
+
+  const handleCheckoutFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
 
@@ -108,26 +143,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
 
-    const orderNum = `WP-${Math.floor(100000 + Math.random() * 899999)}`;
-    const newOrder: PlacedOrder = {
-      orderId: orderNum,
-      createdAt: new Date().toLocaleString('en-IN'),
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      businessName: businessName.trim() || 'Direct Brand Order',
-      paymentMethod,
-      items: [...items],
-      subtotal,
-      discountApplied: discountAmount,
-      totalPaid: finalTotal,
-      status: 'Confirmed · Onboarding Scheduled',
-    };
+    const generatedId = `WP-${Math.floor(100000 + Math.random() * 899999)}`;
 
-    setReceipt(newOrder);
-    onOrderPlaced(newOrder);
-    onClearCart();
-    setCheckoutStep('receipt');
+    if (paymentMode === 'upi') {
+      setPendingOrderId(generatedId);
+      setCheckoutStep('upi-pay');
+      return;
+    }
+
+    finalizeOrder({ orderId: generatedId });
   };
 
   const handleDownloadInvoice = () => {
@@ -144,6 +168,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       `Phone: ${receipt.phone}`,
       `Email: ${receipt.email}`,
       `Payment Method: ${receipt.paymentMethod}`,
+      ...(receipt.upiId ? [`UPI ID: ${receipt.upiId}`] : []),
+      ...(receipt.utrNumber ? [`UPI UTR / Ref: ${receipt.utrNumber}`] : []),
       '------------------------------------------------------------',
       'ITEMS:',
       ...receipt.items.map(
@@ -155,7 +181,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       ...(receipt.discountApplied > 0
         ? [`Discount (FIRST100): -${formatINR(receipt.discountApplied)}`]
         : []),
-      `Total Payable: ${formatINR(receipt.totalPaid)}`,
+      `Total Paid / Payable: ${formatINR(receipt.totalPaid)}`,
       '------------------------------------------------------------',
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -171,7 +197,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const whatsappOrderText = receipt
     ? encodeURIComponent(
-        `Hello WePromote, I placed Order #${receipt.orderId} (${formatINR(receipt.totalPaid)}) for ${receipt.items.map((i) => `${i.packageTitle} [${i.variantLabel}]`).join(', ')}. Name: ${receipt.customerName}, Phone: ${receipt.phone}`
+        `Hello WePromote, I placed Order #${receipt.orderId} (${formatINR(receipt.totalPaid)}) for ${receipt.items
+          .map((i) => `${i.packageTitle} [${i.variantLabel}]`)
+          .join(', ')}.${receipt.utrNumber ? ` UPI UTR: ${receipt.utrNumber} (Paid to ${MERCHANT_UPI_ID}).` : ''} Name: ${receipt.customerName}, Phone: ${receipt.phone}`
       )
     : '';
 
@@ -188,16 +216,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-          <div>
+          <div className="min-w-0">
+            <img
+              src={BRAND_LOGO_URL}
+              alt="WePromote"
+              referrerPolicy="no-referrer"
+              className="mb-1.5 h-6 w-auto object-contain"
+            />
             <h2 className="font-display text-lg font-bold text-zinc-950">
               {checkoutStep === 'cart' && `Your Package Cart (${totalCount})`}
-              {checkoutStep === 'checkout' && 'Confirm Order Details'}
+              {checkoutStep === 'checkout' && 'Customer & Payment Mode'}
+              {checkoutStep === 'upi-pay' && 'Pay via UPI Gateway'}
               {checkoutStep === 'receipt' && 'Order Confirmed'}
             </h2>
             <p className="text-xs text-zinc-500">
               {checkoutStep === 'cart' && 'Apply FIRST100 for 10% off all packages'}
-              {checkoutStep === 'checkout' && 'Our New Delhi campaign desk contacts you within 2 hours'}
-              {checkoutStep === 'receipt' && 'Saved to Order History · Ready for WhatsApp dispatch'}
+              {checkoutStep === 'checkout' && 'Instant UPI QR or WhatsApp desk confirmation'}
+              {checkoutStep === 'upi-pay' && `Direct UPI to ${MERCHANT_UPI_ID}`}
+              {checkoutStep === 'receipt' && 'Saved to Order History · Ready for onboarding'}
             </p>
           </div>
           <button
@@ -221,22 +257,34 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-emerald-900/80">
-                  Thank you, {receipt.customerName}. Our team at WePromote has logged your order and will coordinate onboarding on {receipt.phone}.
+                  Thank you, {receipt.customerName}. Your order is recorded and our New Delhi campaign desk will coordinate onboarding on {receipt.phone}.
                 </p>
               </div>
 
               <div className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-zinc-50 text-sm">
-                <div className="flex justify-between px-4 py-3">
+                <div className="flex justify-between gap-3 px-4 py-3">
                   <span className="text-zinc-500">Brand / Business</span>
-                  <span className="font-medium text-zinc-900">{receipt.businessName}</span>
+                  <span className="text-right font-medium text-zinc-900">
+                    {receipt.businessName}
+                  </span>
                 </div>
-                <div className="flex justify-between px-4 py-3">
+                <div className="flex justify-between gap-3 px-4 py-3">
                   <span className="text-zinc-500">Payment Mode</span>
-                  <span className="font-medium text-zinc-900">{receipt.paymentMethod}</span>
+                  <span className="text-right font-medium text-zinc-900">
+                    {receipt.paymentMethod}
+                  </span>
                 </div>
-                <div className="flex justify-between px-4 py-3">
+                {receipt.utrNumber && (
+                  <div className="flex justify-between gap-3 px-4 py-3">
+                    <span className="text-zinc-500">UPI UTR / Ref</span>
+                    <span className="font-mono font-semibold text-zinc-950">
+                      {receipt.utrNumber}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-3 px-4 py-3">
                   <span className="text-zinc-500">Invoice Email</span>
-                  <span className="font-medium text-zinc-900">{receipt.email}</span>
+                  <span className="text-right font-medium text-zinc-900">{receipt.email}</span>
                 </div>
                 {receipt.discountApplied > 0 && (
                   <div className="flex justify-between px-4 py-3 text-emerald-700">
@@ -260,7 +308,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Send Order Brief on WhatsApp</span>
+                  <span>Send Order &amp; UTR on WhatsApp</span>
                 </a>
 
                 <button
@@ -300,8 +348,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 Explore Packages
               </button>
             </div>
+          ) : checkoutStep === 'upi-pay' ? (
+            <UpiPaymentGateway
+              orderId={pendingOrderId}
+              amount={finalTotal}
+              customerName={customerName.trim()}
+              onConfirmUtr={(utr) =>
+                finalizeOrder({ orderId: pendingOrderId, utrNumber: utr })
+              }
+              onBack={() => setCheckoutStep('checkout')}
+            />
           ) : checkoutStep === 'checkout' ? (
-            <form id="checkout-form" onSubmit={handleCompleteOrder} className="space-y-4">
+            <form id="checkout-form" onSubmit={handleCheckoutFormSubmit} className="space-y-4">
               {formError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
                   {formError}
@@ -368,19 +426,58 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               <div>
-                <label htmlFor="co-pay" className="block text-xs font-semibold text-zinc-900">
-                  Preferred Payment Mode
-                </label>
-                <select
-                  id="co-pay"
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-blue-700 focus:outline-none"
-                >
-                  <option>UPI / QR Instant Payment</option>
-                  <option>Razorpay / Card / NetBanking Link</option>
-                  <option>Confirm via WhatsApp Desk (+91 7303066575)</option>
-                </select>
+                <span className="block text-xs font-semibold text-zinc-900">
+                  Select Payment Method
+                </span>
+                <div className="mt-2 space-y-2">
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                      paymentMode === 'upi'
+                        ? 'border-blue-700 bg-blue-50/40'
+                        : 'border-zinc-200 bg-white hover:border-zinc-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-mode"
+                      checked={paymentMode === 'upi'}
+                      onChange={() => setPaymentMode('upi')}
+                      className="mt-0.5 h-4 w-4 accent-blue-700"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-zinc-950">
+                        UPI QR &amp; App Instant Pay ({MERCHANT_UPI_ID})
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-zinc-500">
+                        Scan live QR or pay via GPay, PhonePe, Paytm, BHIM
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                      paymentMode === 'whatsapp'
+                        ? 'border-blue-700 bg-blue-50/40'
+                        : 'border-zinc-200 bg-white hover:border-zinc-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-mode"
+                      checked={paymentMode === 'whatsapp'}
+                      onChange={() => setPaymentMode('whatsapp')}
+                      className="mt-0.5 h-4 w-4 accent-blue-700"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-zinc-950">
+                        Confirm &amp; Pay via WhatsApp Desk
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-zinc-500">
+                        Book order now and pay with +91 7303066575 support
+                      </div>
+                    </div>
+                  </label>
+                </div>
               </div>
             </form>
           ) : (
@@ -510,8 +607,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {/* Sticky footer inside drawer */}
-        {items.length > 0 && checkoutStep !== 'receipt' && (
+        {/* Sticky footer inside drawer for cart & checkout form steps */}
+        {items.length > 0 && (checkoutStep === 'cart' || checkoutStep === 'checkout') && (
           <div className="border-t border-zinc-200 bg-zinc-50 px-6 py-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-zinc-600">
@@ -553,7 +650,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   form="checkout-form"
                   className="h-11 flex-1 rounded-lg bg-blue-700 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
                 >
-                  Confirm Order · {formatINR(finalTotal)}
+                  {paymentMode === 'upi'
+                    ? `Pay via UPI · ${formatINR(finalTotal)}`
+                    : `Confirm Order · ${formatINR(finalTotal)}`}
                 </button>
               </div>
             )}

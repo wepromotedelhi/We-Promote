@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { UI_COPY } from '../data/agencyData';
+import { BRAND_LOGO_URL } from '../data/packages';
 import { InfoDocumentKey, LanguageCode } from '../types/store';
 
 interface ContactAndFooterProps {
@@ -97,6 +98,9 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                     </a>
                     <a href="tel:+919811959469" className="mt-1 block hover:text-blue-700">
                       +91 9811959469
+                    </a>
+                    <a href="tel:01141414663" className="mt-1 block hover:text-blue-700">
+                      011-41414663
                     </a>
                   </div>
                 </div>
@@ -268,16 +272,25 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <span className="font-display text-xl font-bold tracking-tight text-white">
-                WePromote
-              </span>
+              <a
+                href="#top"
+                aria-label="WePromote home"
+                className="inline-flex rounded-lg bg-white px-3 py-1.5"
+              >
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt="WePromote"
+                  referrerPolicy="no-referrer"
+                  className="h-9 w-auto object-contain"
+                />
+              </a>
               <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                 {copy.footerBio}
               </p>
 
               <div className="mt-5 flex items-center gap-3 text-xs">
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/wepromote.in"
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-md border border-zinc-800 px-3 py-1.5 text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white"

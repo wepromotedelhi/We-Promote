@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, Menu, ShoppingBag, X } from 'lucide-react';
 import { UI_COPY } from '../data/agencyData';
-import { formatINR } from '../data/packages';
+import { BRAND_LOGO_URL, formatINR } from '../data/packages';
 import { LanguageCode } from '../types/store';
 
 interface NavbarProps {
@@ -89,9 +89,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
           <a
             href="#top"
-            className="font-display text-xl font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0"
+            aria-label="WePromote home"
+            className="inline-flex items-center whitespace-nowrap shrink-0"
           >
-            WePromote
+            <img
+              src={BRAND_LOGO_URL}
+              alt="WePromote"
+              referrerPolicy="no-referrer"
+              className="h-10 w-auto object-contain"
+            />
           </a>
 
           <nav

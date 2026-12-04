@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { INFO_DOCUMENTS } from '../data/agencyData';
+import { BRAND_LOGO_URL } from '../data/packages';
 import { InfoDocumentKey } from '../types/store';
 
 interface InfoDocumentModalProps {
@@ -41,6 +42,12 @@ export const InfoDocumentModal: React.FC<InfoDocumentModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5">
           <div>
+            <img
+              src={BRAND_LOGO_URL}
+              alt="WePromote"
+              referrerPolicy="no-referrer"
+              className="mb-2 h-7 w-auto object-contain"
+            />
             <h3 id="info-doc-title" className="font-display text-xl font-bold text-zinc-950">
               {doc.title}
             </h3>

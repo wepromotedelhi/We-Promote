@@ -12,8 +12,28 @@ export const PACKAGE_CATEGORIES: PackageCategory[] = [
   'Other',
 ];
 
+export const BRAND_LOGO_URL = '/assets/aistudio/Untitled_Design_-_2026-12-03T195209.659_9aca141d.png';
 export const HERO_STUDIO_IMAGE = '/src/assets/images/hero_agency_studio_1796299200594.jpg';
 export const SAMPLE_VIDEO_IMAGE = '/src/assets/images/sample_video_production_1796299201499.jpg';
+
+export const MERCHANT_UPI_ID = 'chhayainfo@ptaxis';
+export const MERCHANT_UPI_NAME = 'WePromote';
+
+export function buildUpiDeepLink(params: {
+  amount: number;
+  orderId: string;
+  note?: string;
+}): string {
+  const query = new URLSearchParams({
+    pa: MERCHANT_UPI_ID,
+    pn: MERCHANT_UPI_NAME,
+    tr: params.orderId,
+    tn: params.note ?? `WePromote Order ${params.orderId}`,
+    am: params.amount.toFixed(2),
+    cu: 'INR',
+  });
+  return `upi://pay?${query.toString()}`;
+}
 
 const IMG_SOCIAL = '/src/assets/images/pkg_social_media_1796299200276.jpg';
 const IMG_GOOGLE = '/src/assets/images/pkg_google_growth_1796299200474.jpg';

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PackageCheck, Search, X } from 'lucide-react';
-import { formatINR } from '../data/packages';
+import { BRAND_LOGO_URL, formatINR } from '../data/packages';
 import { PlacedOrder } from '../types/store';
 
 interface OrderLookupModalProps {
@@ -33,7 +33,8 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
         (o) =>
           o.orderId.toLowerCase().includes(trimmed) ||
           o.phone.toLowerCase().includes(trimmed) ||
-          o.email.toLowerCase().includes(trimmed)
+          o.email.toLowerCase().includes(trimmed) ||
+          (o.utrNumber && o.utrNumber.toLowerCase().includes(trimmed))
       )
     : orders;
 
@@ -51,11 +52,17 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5">
           <div>
+            <img
+              src={BRAND_LOGO_URL}
+              alt="WePromote"
+              referrerPolicy="no-referrer"
+              className="mb-2 h-7 w-auto object-contain"
+            />
             <h3 id="track-order-title" className="font-display text-xl font-bold text-zinc-950">
               Track &amp; View Orders
             </h3>
             <p className="mt-0.5 text-xs text-zinc-500">
-              Look up your placed orders by Order ID, phone number, or email.
+              Look up your placed orders by Order ID, UTR reference, phone number, or email.
             </p>
           </div>
           <button
@@ -75,7 +82,7 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search WP-123456 or phone number..."
+              placeholder="Search WP-123456, UTR number, or phone..."
               className="h-10 w-full rounded-lg border border-zinc-300 bg-white pr-3 pl-10 text-sm focus:border-blue-700 focus:outline-none"
             />
           </div>
@@ -106,6 +113,11 @@ export const OrderLookupModal: React.FC<OrderLookupModalProps> = ({
                   <p className="mt-1 text-xs text-zinc-500">
                     {order.createdAt} · {order.customerName} ({order.paymentMethod})
                   </p>
+                  {order.utrNumber && (
+                    <p className="mt-1 font-mono text-xs text-zinc-700">
+                      UTR: {order.utrNumber}
+                    </p>
+                  )}
                   <div className="mt-2.5 space-y-1 border-t border-zinc-200 pt-2.5 text-xs text-zinc-700">
                     {order.items.map((item) => (
                       <div key={item.cartItemId} className="flex justify-between">

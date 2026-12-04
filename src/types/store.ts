@@ -69,11 +69,13 @@ export interface PlacedOrder {
   email: string;
   businessName: string;
   paymentMethod: string;
+  upiId?: string;
+  utrNumber?: string;
   items: CartItem[];
   subtotal: number;
   discountApplied: number;
   totalPaid: number;
-  status: 'Confirmed · Onboarding Scheduled';
+  status: 'Payment Submitted · UTR Recorded' | 'Confirmed · Onboarding Scheduled';
 }
 
 export interface ClientReview {
@@ -88,9 +90,17 @@ export interface ClientReview {
   rating: number;
 }
 
+export type VideoCategory =
+  | 'All'
+  | 'Social Media & Ads'
+  | 'WhatsApp & Small Business'
+  | 'AI Search & SEO'
+  | 'Hiring & Careers';
+
 export interface SampleVideoItem {
   id: string;
   title: string;
+  videoCategory: Exclude<VideoCategory, 'All'>;
   format: string;
   duration: string;
   clientCategory: string;
@@ -101,6 +111,17 @@ export interface SampleVideoItem {
     voiceoverLine: string;
   }[];
   relatedPackageId: string;
+}
+
+export interface EmbeddedInstagramReel {
+  id: string;
+  shortcode: string;
+  kind: 'reel' | 'p';
+  originalUrl: string;
+  title: string;
+  captionSummary?: string;
+  videoCategory: Exclude<VideoCategory, 'All'>;
+  isDefault?: boolean;
 }
 
 export interface ClientBrand {
